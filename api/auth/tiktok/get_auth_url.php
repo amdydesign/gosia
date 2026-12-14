@@ -28,9 +28,19 @@ if (!$tiktok || empty($tiktok['client_key'])) {
 // signed and bound to this user - checked in exchange.php
 $csrfState = OAuthState::make($userId);
 
+// The Automat needs a posting scope. Asked for only when post_mode is set, because TikTok
+// refuses the whole login when the app has no "Content Posting API" product yet.
+$scope = 'user.info.basic,user.info.stats';
+$mode = $tiktok['post_mode'] ?? '';
+if ($mode === 'draft') {
+    $scope .= ',video.upload';
+} elseif ($mode === 'direct') {
+    $scope .= ',video.publish';
+}
+
 $params = [
     'client_key' => $tiktok['client_key'],
-    'scope' => 'user.info.basic,user.info.stats',
+    'scope' => $scope,
     'response_type' => 'code',
     'redirect_uri' => $tiktok['redirect_uri'],
     'state' => $csrfState

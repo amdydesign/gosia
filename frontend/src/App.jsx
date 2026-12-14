@@ -25,6 +25,7 @@ const SocialCallback = lazy(() => import('./pages/SocialCallback'));
 const Collaborations = lazy(() => import('./pages/collaborations/Collaborations'));
 const Purchases = lazy(() => import('./pages/purchases/Purchases'));
 const Documents = lazy(() => import('./pages/documents/Documents'));
+const Autopost = lazy(() => import('./pages/autopost/Autopost'));
 const Shares = lazy(() => import('./pages/shares/Shares'));
 const IdeaList = lazy(() => import('./pages/ideas/IdeaList'));
 const IdeaForm = lazy(() => import('./pages/ideas/IdeaForm'));
@@ -85,6 +86,7 @@ function App() {
 
                                             <Route path="/documents" element={<Documents />} />
                                             <Route path="/share" element={<Shares />} />
+                                            <Route path="/autopost" element={<Autopost />} />
 
                                             <Route path="/statistics" element={<Statistics />} />
                                             <Route path="/calendar" element={<Calendar />} />

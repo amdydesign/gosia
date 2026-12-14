@@ -286,6 +286,42 @@ class Schema
                 INDEX idx_chat (chat_id, id)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ",
+        // Automat: reels from Instagram sent on to YouTube and TikTok
+        'crosspost_settings' => "
+            CREATE TABLE IF NOT EXISTS crosspost_settings (
+                user_id INT NOT NULL PRIMARY KEY,
+                enabled TINYINT(1) NOT NULL DEFAULT 0,
+                youtube TINYINT(1) NOT NULL DEFAULT 1,
+                tiktok TINYINT(1) NOT NULL DEFAULT 1,
+                started_at DATETIME NULL,
+                last_check_at DATETIME NULL,
+                last_error VARCHAR(500) NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ",
+        'crosspost_items' => "
+            CREATE TABLE IF NOT EXISTS crosspost_items (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                user_id INT NOT NULL,
+                ig_media_id VARCHAR(64) NOT NULL,
+                caption TEXT NULL,
+                permalink VARCHAR(500) NULL,
+                thumbnail_url TEXT NULL,
+                posted_at DATETIME NULL,
+                youtube_status VARCHAR(12) NOT NULL DEFAULT 'off',
+                youtube_ref VARCHAR(255) NULL,
+                youtube_note VARCHAR(500) NULL,
+                youtube_attempts TINYINT NOT NULL DEFAULT 0,
+                tiktok_status VARCHAR(12) NOT NULL DEFAULT 'off',
+                tiktok_ref VARCHAR(255) NULL,
+                tiktok_note VARCHAR(500) NULL,
+                tiktok_attempts TINYINT NOT NULL DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                UNIQUE KEY idx_user_media (user_id, ig_media_id),
+                INDEX idx_user_posted (user_id, posted_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ",
         'social_refresh_log' => "
             CREATE TABLE IF NOT EXISTS social_refresh_log (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -305,6 +341,8 @@ class Schema
      * or a list: the ALTER first, then statements that fill in existing rows).
      */
     private static $columns = [
+        // what the connected account allowed (e.g. uploading videos) - the Automat checks it
+        'social_connections.scopes' => "ALTER TABLE social_connections ADD COLUMN scopes VARCHAR(500) NULL DEFAULT NULL",
         'purchases.kept_confirmed' => "ALTER TABLE purchases ADD COLUMN kept_confirmed TINYINT(1) NOT NULL DEFAULT 0",
         'purchases.returned_at' => "ALTER TABLE purchases ADD COLUMN returned_at TIMESTAMP NULL DEFAULT NULL",
         // "Paczka przyszła": the return window counts from delivery, not from the order

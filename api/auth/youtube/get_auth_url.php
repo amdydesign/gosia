@@ -6,6 +6,7 @@
 
 require_once __DIR__ . '/../../config/cors.php';
 require_once __DIR__ . '/../../middleware/auth.php';
+require_once __DIR__ . '/../../config/OAuthState.php';
 
 // Check if credentials file exists
 $credsPath = __DIR__ . '/../../config/social_credentials.php';
@@ -63,7 +64,8 @@ try {
     */
 
     // Scopes needed
-    $scope = 'https://www.googleapis.com/auth/youtube.readonly';
+    // readonly = subscriber count, upload = the Automat (reels from Instagram)
+    $scope = 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/youtube.upload';
 
     $params = [
         'client_id' => $youtube['client_id'],
@@ -71,7 +73,8 @@ try {
         'response_type' => 'code',
         'scope' => $scope,
         'access_type' => 'offline', // For refresh token
-        'prompt' => 'consent' // Force prompts to ensure we get refresh token
+        'prompt' => 'consent', // Force prompts to ensure we get refresh token
+        'state' => OAuthState::make(getCurrentUserId()),
     ];
 
     $url = 'https://accounts.google.com/o/oauth2/auth?' . http_build_query($params);

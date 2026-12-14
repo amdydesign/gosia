@@ -10,6 +10,12 @@ export default function SocialCallback() {
     const [searchParams] = useSearchParams();
     const { platform } = useParams();
     const navigate = useNavigate();
+    // started from the Automat screen -> go back there, not to the statistics
+    const [returnTo] = useState(() => {
+        const stored = sessionStorage.getItem('gonia.oauth.return');
+        sessionStorage.removeItem('gonia.oauth.return');
+        return stored === '/autopost' ? stored : '/statistics';
+    });
     const code = searchParams.get('code');
     const state = searchParams.get('state');
     const oauthError = searchParams.get('error');
@@ -61,7 +67,7 @@ export default function SocialCallback() {
                         <CheckCircle2 size={44} className="mx-auto text-emerald-500 mb-4" />
                         <h2 className="text-xl font-display font-semibold text-ink tracking-tight">Połączono</h2>
                         <p className="text-sm text-ink-soft mt-1 mb-6 whitespace-pre-line">{message}</p>
-                        <Button variant="primary" block onClick={() => navigate('/statistics')}>Wróć do statystyk</Button>
+                        <Button variant="primary" block onClick={() => navigate(returnTo)}>{returnTo === '/autopost' ? 'Wróć do automatu' : 'Wróć do statystyk'}</Button>
                     </>
                 )}
                 {status === 'error' && (
@@ -69,7 +75,7 @@ export default function SocialCallback() {
                         <XCircle size={44} className="mx-auto text-red-500 mb-4" />
                         <h2 className="text-xl font-display font-semibold text-ink tracking-tight">Nie udało się</h2>
                         <p className="text-sm text-ink-soft mt-1 mb-6">{message}</p>
-                        <Button variant="secondary" block onClick={() => navigate('/statistics')}>Wróć</Button>
+                        <Button variant="secondary" block onClick={() => navigate(returnTo)}>Wróć</Button>
                     </>
                 )}
             </div>
