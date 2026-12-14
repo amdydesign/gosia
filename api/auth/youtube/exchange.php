@@ -8,6 +8,8 @@ require_once __DIR__ . '/../../config/cors.php';
 require_once __DIR__ . '/../../config/Database.php';
 require_once __DIR__ . '/../../config/Response.php';
 require_once __DIR__ . '/../../middleware/auth.php';
+require_once __DIR__ . '/../../config/Schema.php';
+require_once __DIR__ . '/../../config/OAuthState.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     Response::error('Method not allowed', 405);
@@ -28,6 +30,10 @@ try {
 
     if (!$code) {
         Response::error('No code provided', 400);
+    }
+
+    if (isset($input['state']) && !OAuthState::valid($input['state'], $userId)) {
+        Response::error('Link do połączenia wygasł. Spróbuj jeszcze raz.', 400);
     }
 
     // Exchange code for tokens
@@ -132,6 +138,11 @@ try {
     }
 
     $stmt->execute($params);
+
+    // what Google allowed (uploading or only reading) - the Automat checks it
+    Schema::ensureColumn($conn, 'social_connections', 'scopes');
+    $conn->prepare("UPDATE social_connections SET scopes = :s WHERE user_id = :uid AND provider = 'youtube'")
+        ->execute(['s' => mb_substr((string) ($tokenData['scope'] ?? ''), 0, 500), 'uid' => $userId]);
 
     // Also update statistics immediately!
     $count = intval($followers);

@@ -9,6 +9,7 @@ require_once __DIR__ . '/../../config/Database.php';
 require_once __DIR__ . '/../../config/Response.php';
 require_once __DIR__ . '/../../middleware/auth.php';
 require_once __DIR__ . '/../../config/OAuthState.php';
+require_once __DIR__ . '/../../config/Schema.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     Response::error('Method not allowed', 405);
@@ -122,6 +123,11 @@ try {
         'rt' => $refreshToken,
         'exp' => $expiresAt
     ]);
+
+    // what TikTok allowed (posting or only reading) - the Automat checks it
+    Schema::ensureColumn($conn, 'social_connections', 'scopes');
+    $conn->prepare("UPDATE social_connections SET scopes = :s WHERE user_id = :uid AND provider = 'tiktok'")
+        ->execute(['s' => mb_substr((string) ($tokenData['scope'] ?? ''), 0, 500), 'uid' => $userId]);
 
     // Save stats
     $date = date('Y-m-d');

@@ -1,4 +1,4 @@
-import { LayoutDashboard, ShoppingBag, Briefcase, BarChart2, Lightbulb, FolderLock, Send, CalendarDays } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Briefcase, BarChart2, Lightbulb, FolderLock, Send, CalendarDays, Repeat2 } from 'lucide-react';
 
 // Always visible (bottom bar on the phone, pills on the desktop)
 export const NAV_ITEMS = [
@@ -12,6 +12,7 @@ export const NAV_ITEMS = [
 export const MORE_ITEMS = [
     { path: '/calendar', label: 'Kalendarz', text: 'Zadania, płatności i terminy — też odległe', icon: CalendarDays, key: 'calendar', tone: 'bg-emerald-50 text-emerald-600' },
     { path: '/share', label: 'Udostępnij', text: 'Rolki dla marek — wyślij link', icon: Send, key: 'share', tone: 'bg-primary-50 text-primary-600' },
+    { path: '/autopost', label: 'Automat', text: 'Rolki z Instagrama → YouTube i TikTok', icon: Repeat2, key: 'autopost', tone: 'bg-rose-50 text-rose-600' },
     { path: '/documents', label: 'Dokumenty', text: 'Umowy i dokumenty poufne', icon: FolderLock, key: 'documents', tone: 'bg-sky-50 text-sky-600' },
     { path: '/statistics', label: 'Statystyki', text: 'Zarobki i social media', icon: BarChart2, key: 'statistics', tone: 'bg-amber-50 text-amber-600' },
 ];
